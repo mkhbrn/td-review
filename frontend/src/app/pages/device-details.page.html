@@ -5,7 +5,7 @@
   <div class="page-heading">
     <h1>{{ item.name }}</h1>
     @if (item.available) {
-      <a class="button" routerLink="/ausleihen/neu" [queryParams]="{ geraet: item.id }">Gerät ausleihen</a>
+      <a class="button" routerLink="/ausleihen/neu" [queryParams]="{ deviceId: item.id }">Gerät ausleihen</a>
     }
   </div>
   <div class="panel">

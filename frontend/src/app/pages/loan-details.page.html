@@ -28,16 +28,17 @@
   @if (loan.status !== 'RETURNED') {
     <section class="panel form-panel" aria-labelledby="loan-actions">
       <div class="section-heading"><h2 id="loan-actions">Ausleihe bearbeiten</h2></div>
-      @if (loan.extensionDaysAvailable > 0) {
+      @let maxDays = maxExtensionDays(loan);
+      @if (maxDays > 0) {
         @let days = extensionForm.controls.days.value;
         <form class="toolbar" [formGroup]="extensionForm" (ngSubmit)="extend(loan)">
           <div class="field compact">
             <label for="extend-days">Verlängerung in Tagen</label>
-            <input id="extend-days" formControlName="days" type="number" min="1" [max]="loan.extensionDaysAvailable" step="1"
+            <input id="extend-days" formControlName="days" type="number" min="1" [max]="maxDays" step="1"
               aria-describedby="extend-hint" required>
-            <small id="extend-hint">Maximal {{ loan.extensionDaysAvailable }} {{ loan.extensionDaysAvailable === 1 ? 'Tag' : 'Tage' }} möglich.</small>
+            <small id="extend-hint">Maximal {{ maxDays }} {{ maxDays === 1 ? 'Tag' : 'Tage' }} möglich.</small>
           </div>
-          <button type="submit" class="secondary" [disabled]="saving() || extensionForm.invalid || days === null || days > loan.extensionDaysAvailable">Verlängern</button>
+          <button type="submit" class="secondary" [disabled]="saving() || extensionForm.invalid || days === null || days > maxDays">Verlängern</button>
         </form>
       } @else if (loan.status === 'OVERDUE') {
         <p class="muted">Überfällige Ausleihen können nicht verlängert werden.</p>

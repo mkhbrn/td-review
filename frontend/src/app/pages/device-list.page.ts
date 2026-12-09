@@ -19,7 +19,7 @@ export class DeviceListPage {
     }
     const query = this.search().trim().toLocaleLowerCase('de');
     const availableOnly = this.availableOnly();
-    return page.value.filter(device => (!availableOnly || device.available) &&
+    return page.value.filter(device => (!availableOnly || !device.available) &&
       [device.name, device.inventoryCode, device.category].some(value => value.toLocaleLowerCase('de').includes(query)));
   });
 }
