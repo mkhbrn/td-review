@@ -1,0 +1,51 @@
+<div class="page-heading"><h1 id="statistics-title">Monatsstatistik</h1></div>
+<section class="panel" aria-labelledby="statistics-title">
+  <div class="toolbar">
+    <div class="field compact">
+      <label for="report-period">Zeitraum</label>
+      <select id="report-period" [formControl]="period">
+        <option [ngValue]="3">Letzte 3 Monate</option>
+        <option [ngValue]="6">Letzte 6 Monate</option>
+        <option [ngValue]="12">Letzte 12 Monate</option>
+      </select>
+    </div>
+  </div>
+  @let duration = page().duration;
+  @if (duration.kind === 'ready') {
+    <dl class="details">
+      <div>
+        <dt>Durchschnittliche geplante Ausleihdauer</dt>
+        <dd>
+          @if (duration.value.averageDays === null) {
+            Keine Ausleihen im gewählten Zeitraum.
+          } @else {
+            {{ duration.value.averageDays | number:'1.0-2' }} {{ duration.value.averageDays === 1 ? 'Tag' : 'Tage' }}
+          }
+        </dd>
+      </div>
+    </dl>
+  } @else if (duration.kind === 'error') {
+    <p class="notice error" role="alert">{{ duration.message }}</p>
+  }
+  <p class="muted">Die Ausleihen sind nach dem Monat ihres Beginns gruppiert. Der laufende Monat ist enthalten.</p>
+  @let result = page().summary;
+  @if (result.kind === 'ready') {
+    <div class="table-scroll">
+      <table aria-labelledby="statistics-title">
+        <thead><tr><th scope="col">Monat</th><th scope="col">Ausleihen</th><th scope="col">Zurückgegeben</th><th scope="col">Verspätet zurückgegeben</th></tr></thead>
+        <tbody>
+          @for (month of result.value; track month.monthStart) {
+            <tr>
+              <th scope="row">{{ month.monthStart | date:'MMMM yyyy' }}</th>
+              <td>{{ month.loanCount }}</td><td>{{ month.returnedCount }}</td><td>{{ month.lateReturnCount }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (result.kind === 'error') {
+    <p class="notice error" role="alert">{{ result.message }}</p>
+  } @else {
+    <p class="notice" role="status">Die Statistik wird geladen …</p>
+  }
+</section>

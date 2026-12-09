@@ -1,0 +1,37 @@
+<div class="page-heading">
+  <h1 id="device-title">Gerätebestand</h1>
+  <a class="button" routerLink="/geraete/neu">Gerät erfassen</a>
+</div>
+
+@let result = page();
+@if (result.kind === 'ready') {
+  <section class="panel" aria-labelledby="device-title">
+    <div class="toolbar">
+      <div class="field compact">
+        <label for="device-search">Geräte suchen</label>
+        <input id="device-search" type="search" #searchInput (input)="search.set(searchInput.value)">
+      </div>
+      <label class="checkbox"><input type="checkbox" #available (change)="availableOnly.set(available.checked)"> Nur verfügbare Geräte</label>
+    </div>
+    <div class="table-scroll">
+      <table aria-labelledby="device-title">
+        <thead><tr><th scope="col">Gerät</th><th scope="col">Kategorie</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          @for (device of visibleDevices(); track device.id) {
+            <tr>
+              <th scope="row"><a [routerLink]="['/geraete', device.id]">{{ device.name }}</a><small>{{ device.inventoryCode }}</small></th>
+              <td>{{ device.category }}</td>
+              <td><span class="status" [class.available]="device.available">{{ device.available ? 'Verfügbar' : 'Ausgeliehen' }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3">Keine passenden Geräte gefunden.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else if (result.kind === 'error') {
+  <p class="notice error" role="alert">{{ result.message }}</p>
+} @else {
+  <p class="notice" role="status">Der Gerätebestand wird geladen …</p>
+}

@@ -1,0 +1,15 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" routerLink="/">Geräteausleihe</a>
+    <nav aria-label="Hauptnavigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Übersicht</a>
+      <a routerLink="/geraete" routerLinkActive="active" ariaCurrentWhenActive="page">Geräte</a>
+      <a routerLink="/ausleihen" routerLinkActive="active" ariaCurrentWhenActive="page">Ausleihen</a>
+      <a routerLink="/statistik" routerLinkActive="active" ariaCurrentWhenActive="page">Statistik</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <router-outlet />
+</main>

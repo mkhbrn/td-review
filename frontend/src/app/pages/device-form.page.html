@@ -1,0 +1,24 @@
+<a class="back-link" routerLink="/geraete">Zum Gerätebestand</a>
+<div class="page-heading"><h1>Gerät erfassen</h1></div>
+
+<section class="panel form-panel" aria-label="Neues Gerät">
+  @if (error(); as message) { <p class="notice error" role="alert">{{ message }}</p> }
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <fieldset [disabled]="saving()">
+      <div class="field">
+        <label for="inventory-code">Inventarnummer</label>
+        <input id="inventory-code" formControlName="inventoryCode" maxlength="24" aria-describedby="inventory-hint" required>
+        <small id="inventory-hint">Beginnt mit einem Buchstaben oder einer Ziffer. Danach sind auch Bindestriche erlaubt.</small>
+      </div>
+      <div class="field">
+        <label for="device-name">Gerätename</label>
+        <input id="device-name" formControlName="name" maxlength="100" required>
+      </div>
+      <div class="field">
+        <label for="device-category">Kategorie</label>
+        <input id="device-category" formControlName="category" maxlength="60" required>
+      </div>
+      <button type="submit" [disabled]="form.invalid">Gerät speichern</button>
+    </fieldset>
+  </form>
+</section>

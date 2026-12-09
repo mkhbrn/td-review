@@ -1,0 +1,29 @@
+<div class="table-scroll">
+  <table class="loan-table" aria-label="Ausleihen">
+    <thead>
+      <tr><th scope="col">Gerät</th><th scope="col">Ausgeliehen an</th><th scope="col">Fällig am</th><th scope="col">Status</th></tr>
+    </thead>
+    <tbody>
+      @for (loan of loans(); track loan.id) {
+        <tr>
+          <th scope="row">
+            <a [routerLink]="['/ausleihen', loan.id]" [attr.aria-label]="'Ausleihe für ' + loan.deviceName + ' an ' + loan.borrowerName">{{ loan.deviceName }}</a>
+            <small>{{ loan.inventoryCode }}</small>
+          </th>
+          <td>{{ loan.borrowerName }} <small>seit {{ loan.borrowedOn | date:'dd.MM.yyyy' }}</small></td>
+          <td>{{ loan.dueOn | date:'dd.MM.yyyy' }}</td>
+          <td>
+            <span class="status" [class.overdue]="loan.status === 'OVERDUE'" [class.available]="loan.status === 'RETURNED'">
+              {{ statusLabels[loan.status] }}
+            </span>
+            @if (loan.returnedOn) {
+              <small>{{ loan.returnedOn | date:'dd.MM.yyyy' }}{{ loan.returnedLate ? ' (verspätet)' : '' }}</small>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="4">{{ emptyText() }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

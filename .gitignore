@@ -1,0 +1,8 @@
+/backend/target/
+/inspection-service/target/
+/frontend/.angular/
+/frontend/dist/
+/frontend/node_modules/
+/.local/
+
+/.idea

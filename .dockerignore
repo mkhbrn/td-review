@@ -1,0 +1,6 @@
+.local
+backend/target
+inspection-service
+frontend/.angular
+frontend/dist
+frontend/node_modules

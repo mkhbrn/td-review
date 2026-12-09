@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: geraeteausleihe
+  datasource:
+    url: jdbc:postgresql://localhost:5433/geraeteausleihe
+    username: ausleihe
+    password: ${DB_PASSWORD:ausleihe-local}
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 2s
+
+app:
+  business-zone: Europe/Berlin
+  inspection-service-url: http://localhost:8081

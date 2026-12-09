@@ -1,0 +1,54 @@
+<a class="back-link" routerLink="/geraete">Zum Gerätebestand</a>
+@let result = page().details;
+@if (result.kind === 'ready') {
+  @let item = result.value.device;
+  <div class="page-heading">
+    <h1>{{ item.name }}</h1>
+    @if (item.available) {
+      <a class="button" routerLink="/ausleihen/neu" [queryParams]="{ geraet: item.id }">Gerät ausleihen</a>
+    }
+  </div>
+  <div class="panel">
+    <dl class="details">
+      <div><dt>Inventarnummer</dt><dd>{{ item.inventoryCode }}</dd></div>
+      <div><dt>Kategorie</dt><dd>{{ item.category }}</dd></div>
+      <div><dt>Status</dt><dd><span class="status" [class.available]="item.available">{{ item.available ? 'Verfügbar' : 'Ausgeliehen' }}</span></dd></div>
+      <div><dt>Letzte Rückgabe</dt><dd>{{ (result.value.lastReturnedOn | date:'dd.MM.yyyy') ?? 'Noch keine Rückgabe' }}</dd></div>
+    </dl>
+  </div>
+  <section class="panel" aria-labelledby="inspection-title">
+    <div class="section-heading"><h2 id="inspection-title">Erste Funktionsprüfung</h2></div>
+    @let inspection = page().inspection;
+    @if (inspection.kind === 'ready') {
+      @let advice = inspection.value;
+      <dl class="details">
+        <div><dt>Abgeschlossene Ausleihen</dt><dd>{{ advice.completedLoans }}</dd></div>
+        <div><dt>Prüfschwelle</dt><dd>{{ advice.threshold }}</dd></div>
+        <div><dt>Empfehlung</dt><dd>
+          @if (advice.inspectionDue) {
+            <span class="status overdue">Prüfung fällig</span>
+          } @else if (advice.remainingLoans === 1) {
+            Nach einer weiteren Rückgabe
+          } @else {
+            Nach {{ advice.remainingLoans }} weiteren Rückgaben
+          }
+        </dd></div>
+      </dl>
+    } @else if (inspection.kind === 'error') {
+      <p class="notice" role="status">{{ inspection.message }}</p>
+    } @else {
+      <p class="notice" role="status">Die Prüfempfehlung wird geladen …</p>
+    }
+  </section>
+  <section class="panel" aria-labelledby="history-title">
+    <div class="section-heading"><h2 id="history-title">Ausleihhistorie</h2></div>
+    <app-loan-table [loans]="result.value.loans" emptyText="Für dieses Gerät gibt es noch keine Ausleihen." />
+  </section>
+} @else {
+  <div class="page-heading"><h1>Gerätedetails</h1></div>
+  @if (result.kind === 'error') {
+    <p class="notice error" role="alert">{{ result.message }}</p>
+  } @else {
+    <p class="notice" role="status">Das Gerät wird geladen …</p>
+  }
+}

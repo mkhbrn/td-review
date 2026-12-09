@@ -1,0 +1,44 @@
+<a class="back-link" routerLink="/ausleihen">Zu den Ausleihen</a>
+<div class="page-heading"><h1>Gerät ausleihen</h1></div>
+
+@let result = page();
+@if (result.kind === 'ready') {
+  <section class="panel form-panel" aria-label="Neue Ausleihe">
+    @if (error(); as message) { <p class="notice error" role="alert">{{ message }}</p> }
+    @if (result.value.devices.length === 0) {
+      <p>Derzeit ist kein Gerät verfügbar.</p>
+      <a routerLink="/geraete">Zum Gerätebestand</a>
+    } @else {
+      @if (result.value.requestedUnavailable) {
+        <p class="notice" role="status">Das vorausgewählte Gerät ist nicht verfügbar. Bitte wähle ein anderes Gerät.</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <fieldset [disabled]="saving()">
+          <div class="field">
+            <label for="borrow-device">Gerät</label>
+            <select id="borrow-device" formControlName="deviceId" required>
+              <option [ngValue]="null">Gerät auswählen</option>
+              @for (device of result.value.devices; track device.id) {
+                <option [ngValue]="device.id">{{ device.name }} ({{ device.inventoryCode }})</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="borrow-name">Ausleihende Person oder Team</label>
+            <input id="borrow-name" formControlName="borrowerName" type="text" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="borrow-days">Dauer in Kalendertagen</label>
+            <input id="borrow-days" formControlName="days" type="number" min="1" max="14" step="1" aria-describedby="days-hint" required>
+            <small id="days-hint">1 bis 14 Tage. Heute zählt als erster Tag.</small>
+          </div>
+          <button type="submit" [disabled]="form.invalid">Ausleihe erfassen</button>
+        </fieldset>
+      </form>
+    }
+  </section>
+} @else if (result.kind === 'error') {
+  <p class="notice error" role="alert">{{ result.message }}</p>
+} @else {
+  <p class="notice" role="status">Die verfügbaren Geräte werden geladen …</p>
+}

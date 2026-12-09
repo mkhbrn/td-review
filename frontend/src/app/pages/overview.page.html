@@ -1,0 +1,39 @@
+<div class="page-heading">
+  <h1>Ausleihübersicht</h1>
+  <div class="actions">
+    <button type="button" class="secondary" (click)="refresh.next()" [disabled]="page().kind === 'loading'">Aktualisieren</button>
+    <a class="button" routerLink="/ausleihen/neu">Neue Ausleihe</a>
+  </div>
+</div>
+
+@let result = page();
+@if (overview(); as data) {
+  <dl class="metrics" aria-label="Bestandsübersicht">
+    <div><dt>Geräte im Bestand</dt><dd>{{ data.deviceCount }}</dd></div>
+    <div><dt>Verfügbar</dt><dd>{{ data.availableCount }}</dd></div>
+    <div><dt>Überfällige Ausleihen</dt><dd>{{ data.overdueCount }}</dd></div>
+  </dl>
+  <section class="panel" aria-labelledby="returns-heading">
+    <div class="section-heading">
+      <h2 id="returns-heading">Anstehende Rückgaben</h2>
+      <a routerLink="/ausleihen">Alle Ausleihen</a>
+    </div>
+    <ul class="record-list">
+      @for (loan of data.nextReturns; track loan.id) {
+        <li>
+          <div><a [routerLink]="['/ausleihen', loan.id]">{{ loan.deviceName }}</a><small>{{ loan.borrowerName }}</small></div>
+          <div class="due-summary">
+            <time [attr.datetime]="loan.dueOn">{{ loan.dueOn | date:'dd.MM.yyyy' }}</time>
+            @if (loan.status === 'OVERDUE') { <span class="status overdue">Überfällig</span> }
+          </div>
+        </li>
+      } @empty {
+        <li>Keine Rückgaben offen.</li>
+      }
+    </ul>
+  </section>
+} @else if (result.kind === 'error') {
+  <p class="notice error" role="alert">{{ result.message }}</p>
+} @else {
+  <p class="notice" role="status">Die Übersicht wird geladen …</p>
+}

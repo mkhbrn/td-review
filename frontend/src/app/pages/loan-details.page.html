@@ -1,0 +1,54 @@
+<a class="back-link" routerLink="/ausleihen">Zu den Ausleihen</a>
+<div class="page-heading"><h1>Ausleihdetails</h1></div>
+
+@if (error(); as message) { <p class="notice error" role="alert">{{ message }}</p> }
+@if (success(); as message) { <p class="notice success" role="status">{{ message }}</p> }
+
+@let result = page();
+@if (result.kind === 'ready') {
+  @let loan = result.value;
+  <section class="panel" aria-labelledby="loan-title">
+    <div class="section-heading">
+      <h2 id="loan-title"><a [routerLink]="['/geraete', loan.deviceId]">{{ loan.deviceName }}</a></h2>
+      <span class="status" [class.overdue]="loan.status === 'OVERDUE'" [class.available]="loan.status === 'RETURNED'">
+        {{ statusLabels[loan.status] }}
+      </span>
+    </div>
+    <dl class="details">
+      <div><dt>Inventarnummer</dt><dd>{{ loan.inventoryCode }}</dd></div>
+      <div><dt>Ausgeliehen an</dt><dd>{{ loan.borrowerName }}</dd></div>
+      <div><dt>Ausgeliehen am</dt><dd>{{ loan.borrowedOn | date:'dd.MM.yyyy' }}</dd></div>
+      <div><dt>Fällig am</dt><dd>{{ loan.dueOn | date:'dd.MM.yyyy' }}</dd></div>
+      @if (loan.returnedOn) {
+        <div><dt>Zurückgegeben am</dt><dd>{{ loan.returnedOn | date:'dd.MM.yyyy' }}{{ loan.returnedLate ? ' (verspätet)' : '' }}</dd></div>
+      }
+    </dl>
+  </section>
+
+  @if (loan.status !== 'RETURNED') {
+    <section class="panel form-panel" aria-labelledby="loan-actions">
+      <div class="section-heading"><h2 id="loan-actions">Ausleihe bearbeiten</h2></div>
+      @if (loan.extensionDaysAvailable > 0) {
+        @let days = extensionForm.controls.days.value;
+        <form class="toolbar" [formGroup]="extensionForm" (ngSubmit)="extend(loan)">
+          <div class="field compact">
+            <label for="extend-days">Verlängerung in Tagen</label>
+            <input id="extend-days" formControlName="days" type="number" min="1" [max]="loan.extensionDaysAvailable" step="1"
+              aria-describedby="extend-hint" required>
+            <small id="extend-hint">Maximal {{ loan.extensionDaysAvailable }} {{ loan.extensionDaysAvailable === 1 ? 'Tag' : 'Tage' }} möglich.</small>
+          </div>
+          <button type="submit" class="secondary" [disabled]="saving() || extensionForm.invalid || days === null || days > loan.extensionDaysAvailable">Verlängern</button>
+        </form>
+      } @else if (loan.status === 'OVERDUE') {
+        <p class="muted">Überfällige Ausleihen können nicht verlängert werden.</p>
+      } @else {
+        <p class="muted">Die maximale Ausleihdauer ist erreicht.</p>
+      }
+      <button type="button" (click)="returnLoan(loan)" [disabled]="saving()">Rückgabe erfassen</button>
+    </section>
+  }
+} @else if (result.kind === 'error') {
+  <p class="notice error" role="alert">{{ result.message }}</p>
+} @else {
+  <p class="notice" role="status">Die Ausleihe wird geladen …</p>
+}

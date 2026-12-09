@@ -1,0 +1,30 @@
+<div class="page-heading">
+  <h1 id="loans-title">Ausleihen</h1>
+  <a class="button" routerLink="/ausleihen/neu">Neue Ausleihe</a>
+</div>
+
+@let result = page();
+@if (result.kind === 'ready') {
+  <section class="panel" aria-labelledby="loans-title">
+    <div class="toolbar">
+      <div class="field compact">
+        <label for="loan-search">Ausleihen suchen</label>
+        <input id="loan-search" type="search" #searchInput (input)="search.set(searchInput.value)">
+      </div>
+      <div class="field compact">
+        <label for="loan-status">Status</label>
+        <select id="loan-status" [formControl]="status">
+          <option value="ALL">Alle</option>
+          <option value="OPEN">Offen</option>
+          <option value="OVERDUE">Überfällig</option>
+          <option value="RETURNED">Zurückgegeben</option>
+        </select>
+      </div>
+    </div>
+    <app-loan-table [loans]="visibleLoans()" />
+  </section>
+} @else if (result.kind === 'error') {
+  <p class="notice error" role="alert">{{ result.message }}</p>
+} @else {
+  <p class="notice" role="status">Die Ausleihen werden geladen …</p>
+}
