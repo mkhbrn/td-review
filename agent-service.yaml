@@ -1,9 +1,0 @@
-review:
-  enabled: true
-  ignore_patterns:
-    - "/inspection-service/"
-  projects:
-    - id: geraeteausleihe
-      project_directory: .
-      agent_model: litellm-topdev/honig
-      review_instructions_path: null
