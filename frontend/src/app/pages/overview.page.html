@@ -1,7 +1,9 @@
 <div class="page-heading">
   <h1>Ausleihübersicht</h1>
   <div class="actions">
-    <button type="button" class="secondary" (click)="refresh.next()" [disabled]="page().kind === 'loading'">Aktualisieren</button>
+    <button type="button" class="secondary" (click)="refresh.next()" [disabled]="page().kind === 'loading'">
+      <span aria-hidden="true">↻</span>
+    </button>
     <a class="button" routerLink="/ausleihen/neu">Neue Ausleihe</a>
   </div>
 </div>

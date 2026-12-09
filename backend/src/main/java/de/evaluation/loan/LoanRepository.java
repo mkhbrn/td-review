@@ -1,4 +1,4 @@
-package java.de.evaluation.loan;
+package de.evaluation.loan;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

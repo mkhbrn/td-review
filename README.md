@@ -52,7 +52,14 @@ Für die getrennte Entwicklung läuft das Backend mit `mvn spring-boot:run` aus 
 
 Für `GET /api/devices/{id}/inspection` zählt das Hauptbackend abgeschlossene Ausleihen in PostgreSQL. Anschließend fragt es den Prüfservice per `GET /api/inspection/recommendation` mit Gerätekategorie und Anzahl ab. Der Prüfservice liefert die Prüfschwelle und die verbleibenden Rückgaben bis zur ersten Funktionsprüfung. Bei einem Ausfall des Prüfservice bleiben Gerätedetails, Ausleihhistorie und die Ausleihe selbst bedienbar.
 
-Die [Review-Konfiguration](agent-service.yaml) liegt an der Repository-Wurzel. `project_directory: .` umfasst dieses Repository. `ignore_patterns` schließt `/inspection-service/` von eigenen Review-Aufgaben aus. Der Quellcode des Prüfservice ist im Lesekontext des Hauptprojekts verfügbar. Die Modellkonfiguration verwendet den Alias `litellm-topdev/honig`.
+Die beiden Review-Instanzen prüfen denselben Pull Request über ihre jeweiligen Azure-DevOps-Webhooks. Ihre Konfigurationen liegen im Quellcommit des Pull Requests.
+
+| Instanz | Compose-Port | Konfiguration | Modell |
+| --- | --- | --- | --- |
+| `agent-service-1` | 8001 | [agent-service-1.yaml](agent-service-1.yaml) | `litellm-topdev/honig` |
+| `agent-service-2` | 8002 | [agent-service-2.yaml](agent-service-2.yaml) | `litellm-topdev/leberwurst` |
+
+Beide Profile verwenden dieselbe Projektkennung und `project_directory: .`. Die Diff-Auswahl lässt den Prüfservice, die Agent-Konfigurationen und diese README aus. Der Quellcode des Prüfservice bleibt im Lesekontext verfügbar. Die [Standardkonfiguration](agent-service.yaml) deaktiviert Review für die Hauptinstanz.
 
 ## Weitere API-Abfragen
 
@@ -66,7 +73,7 @@ Die [Review-Konfiguration](agent-service.yaml) liegt an der Repository-Wurzel. `
 
 - Ein Gerät kann höchstens eine offene Ausleihe haben. Nach der Rückgabe ist es wieder verfügbar.
 - Inventarnummern sind eindeutig und werden in Großbuchstaben gespeichert.
-- Gerätekategorien haben höchstens 60 Zeichen.
+- Beim Anlegen eines Geräts sind Kategorien mit bis zu 80 Zeichen zulässig.
 - Die erstmalige Ausleihe dauert 1 bis 14 Kalendertage. Der Ausleihtag zählt als erster Tag. Am Fälligkeitstag kann das Gerät noch pünktlich zurückgegeben werden.
 - Eine offene und noch nicht überfällige Ausleihe kann um 1 bis 7 Tage verlängert werden. Die Anzahl der Verlängerungstage wird zum bisherigen Fälligkeitstag addiert. Die Gesamtdauer beträgt höchstens 28 Kalendertage. Die Detailseite zeigt die noch zulässige Verlängerungsdauer an.
 - Die Monatsstatistik zeigt, wie viele Ausleihen im gewählten Zeitraum begannen und wie viele davon bereits oder verspätet zurückgegeben wurden. Der laufende Monat ist in jedem Zeitraum enthalten.

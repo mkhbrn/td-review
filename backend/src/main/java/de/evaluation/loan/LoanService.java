@@ -1,4 +1,4 @@
-package java.de.evaluation.loan;
+package de.evaluation.loan;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -6,7 +6,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -36,9 +35,8 @@ class LoanService {
         LocalDate today = LocalDate.now(clock);
         List<Loan.View> loans = repository.listLoansForDevice(deviceId).stream().map(loan -> loan.toView(today)).toList();
         LocalDate lastReturnedOn = loans.stream()
+                .findFirst()
                 .map(Loan.View::returnedOn)
-                .filter(Objects::nonNull)
-                .max(LocalDate::compareTo)
                 .orElse(null);
         return new Device.Details(device, loans, lastReturnedOn);
     }
@@ -50,10 +48,18 @@ class LoanService {
 
     List<Loan.View> listLoans() {
         LocalDate today = LocalDate.now(clock);
-        return repository.listLoans().stream().map(loan -> loan.toView(today)).toList();
+        return repository.listLoans().stream()
+                .map(loan -> {
+                    Loan loanWithDevice = repository.findDevice(loan.deviceId())
+                            .map(device -> new Loan(loan.id(), loan.deviceId(), device.inventoryCode(), device.name(),
+                                    loan.borrowerName(), loan.borrowedOn(), loan.dueOn(), loan.returnedOn()))
+                            .orElse(loan);
+                    return loanWithDevice.toView(today);
+                })
+                .toList();
     }
 
-    List<Loan.View> loanPage(int offset, int limit) {
+    List<Loan.View> listLoanPage(int limit, int offset) {
         LocalDate today = LocalDate.now(clock);
         return repository.loanPage(offset, limit).stream().map(loan -> loan.toView(today)).toList();
     }

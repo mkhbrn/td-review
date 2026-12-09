@@ -17,7 +17,7 @@ export class DeviceFormPage {
   protected readonly form = inject(FormBuilder).nonNullable.group({
     inventoryCode: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9][A-Za-z0-9-]{0,23}$/)]],
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
-    category: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
+    category: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(80)]],
   });
 
   protected save(): void {

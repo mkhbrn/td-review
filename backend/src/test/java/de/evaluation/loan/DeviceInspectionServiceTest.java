@@ -1,4 +1,4 @@
-package java.de.evaluation.loan;
+package de.evaluation.loan;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,6 +10,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -37,11 +39,13 @@ class DeviceInspectionServiceTest {
         when(repository.countCompletedLoans(7)).thenReturn(1L);
     }
 
-    @Test
-    void mapsZeroRemainingLoansToAnInspectionThatIsDue() {
-        server.expect(requestTo(REQUEST)).andRespond(withSuccess("""
-                {"threshold": 1, "remainingLoans": 0}
-                """, MediaType.APPLICATION_JSON));
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"threshold\": 1, \"remainingLoans\": 0}",
+            "{\"threshold\": 1, \"remainingLoans\": 0, \"status\": \"DUE\"}"
+    })
+    void reportsTheInspectionAtTheThresholdAsDue(String recommendation) {
+        server.expect(requestTo(REQUEST)).andRespond(withSuccess(recommendation, MediaType.APPLICATION_JSON));
 
         assertThat(service.inspectDevice(7)).isEqualTo(new DeviceInspectionService.DeviceInspection(1, 1, 0, true));
         server.verify();

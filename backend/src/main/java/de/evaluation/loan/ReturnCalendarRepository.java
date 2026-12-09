@@ -1,4 +1,4 @@
-package java.de.evaluation.loan;
+package de.evaluation.loan;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -17,7 +17,7 @@ class ReturnCalendarRepository {
         return jdbc.query("""
                 SELECT calendar.day::date AS return_free_day
                 FROM generate_series(CAST(? AS timestamp), CAST(? AS timestamp), interval '1 day') AS calendar(day)
-                WHERE NOT EXISTS (SELECT 1 FROM loan WHERE returned_on = calendar.day::date)
+                WHERE calendar.day::date NOT IN (SELECT returned_on FROM loan)
                 ORDER BY calendar.day
                 """, (row, index) -> row.getObject("return_free_day", LocalDate.class), from, through);
     }

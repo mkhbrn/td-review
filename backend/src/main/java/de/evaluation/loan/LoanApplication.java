@@ -1,4 +1,4 @@
-package java.de.evaluation.loan;
+package de.evaluation.loan;
 
 import java.time.Clock;
 import java.time.ZoneId;

@@ -1,4 +1,4 @@
-package java.de.evaluation.loan;
+package de.evaluation.loan;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -24,8 +24,12 @@ class DeviceInspectionService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Das Gerät wurde nicht gefunden."));
         long completedLoans = repository.countCompletedLoans(deviceId);
         Recommendation recommendation = fetchRecommendation(device.category(), completedLoans);
+        String status = recommendation.status();
+        if (status == null) {
+            status = recommendation.remainingLoans() == 0 ? "DUE" : "NOT_DUE";
+        }
         return new DeviceInspection(completedLoans, recommendation.threshold(), recommendation.remainingLoans(),
-                recommendation.remainingLoans() == 0);
+                "DUE".equals(status));
     }
 
     private Recommendation fetchRecommendation(String category, long completedLoans) {
@@ -51,7 +55,7 @@ class DeviceInspectionService {
         return recommendation;
     }
 
-    private record Recommendation(Integer threshold, Integer remainingLoans) {
+    private record Recommendation(Integer threshold, Integer remainingLoans, String status) {
     }
 
     record DeviceInspection(long completedLoans, int threshold, int remainingLoans, boolean inspectionDue) {

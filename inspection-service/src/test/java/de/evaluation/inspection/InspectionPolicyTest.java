@@ -9,17 +9,19 @@ class InspectionPolicyTest {
 
     @Test
     void usesCategorySpecificThresholdWithoutCaseOrWhitespaceSensitivity() {
-        assertThat(policy.recommend(" Projektor ", 1)).isEqualTo(new InspectionPolicy.Recommendation(3, 2));
+        assertThat(policy.recommend(" Projektor ", 1)).isEqualTo(new InspectionPolicy.Recommendation(3, 2, InspectionPolicy.Status.NOT_DUE));
     }
 
     @Test
-    void returnsZeroWhenTheThresholdIsReachedOrExceeded() {
-        assertThat(policy.recommend("Tablet", 1)).isEqualTo(new InspectionPolicy.Recommendation(1, 0));
-        assertThat(policy.recommend("Tablet", Long.MAX_VALUE)).isEqualTo(new InspectionPolicy.Recommendation(1, 0));
+    void distinguishesReachingAndExceedingTheThreshold() {
+        assertThat(policy.recommend("Tablet", 1))
+                .isEqualTo(new InspectionPolicy.Recommendation(1, 0, InspectionPolicy.Status.DUE));
+        assertThat(policy.recommend("Tablet", Long.MAX_VALUE))
+                .isEqualTo(new InspectionPolicy.Recommendation(1, 0, InspectionPolicy.Status.OVERDUE));
     }
 
     @Test
     void appliesTheDefaultForNewCategories() {
-        assertThat(policy.recommend("Neue Kategorie", 0)).isEqualTo(new InspectionPolicy.Recommendation(5, 5));
+        assertThat(policy.recommend("Neue Kategorie", 0)).isEqualTo(new InspectionPolicy.Recommendation(5, 5, InspectionPolicy.Status.NOT_DUE));
     }
 }

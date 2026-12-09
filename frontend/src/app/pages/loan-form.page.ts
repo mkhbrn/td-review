@@ -27,7 +27,7 @@ export class LoanFormPage {
   protected readonly page = toSignal(loadPage(combineLatest([this.api.listDevices(), this.route.queryParamMap]).pipe(
     map(([devices, params]) => {
       const available = devices.filter(device => device.available);
-      const requested = params.get('geraet');
+      const requested = params.get('geraeteId');
       const selected = available.find(device => String(device.id) === requested);
       this.form.controls.deviceId.setValue(selected?.id ?? null);
       return { devices: available, requestedUnavailable: requested !== null && selected === undefined };

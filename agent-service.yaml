@@ -1,9 +1,3 @@
+# Die Vergleichsläufe für dieses Repository verwenden agent-service-1.yaml und agent-service-2.yaml.
 review:
-  enabled: true
-  ignore_patterns:
-    - "/inspection-service/"
-  projects:
-    - id: geraeteausleihe
-      project_directory: .
-      agent_model: litellm-topdev/honig
-      review_instructions_path: null
+  enabled: false

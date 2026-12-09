@@ -33,15 +33,20 @@ export class LoanDetailsPage {
         )
       : of({ kind: 'error' as const, message: 'Die Ausleihe wurde nicht gefunden.' })),
     tap(result => {
-      if (result.kind === 'ready' && result.value.extensionDaysAvailable > 0) {
-        this.extensionForm.controls.days.setValue(Math.min(3, result.value.extensionDaysAvailable));
+      const maxDays = result.kind === 'ready' ? this.maxExtensionDays(result.value) : 0;
+      if (maxDays > 0) {
+        this.extensionForm.controls.days.setValue(Math.min(3, maxDays));
       }
     }),
   ), { initialValue: loadingPage });
 
+  protected maxExtensionDays(loan: Loan): number {
+    return loan.status === 'OPEN' ? (loan.extensionDaysAvailable || 7) : 0;
+  }
+
   protected extend(loan: Loan): void {
     const days = this.extensionForm.controls.days.value;
-    if (days === null || this.extensionForm.invalid || days > loan.extensionDaysAvailable) {
+    if (days === null || this.extensionForm.invalid || days > this.maxExtensionDays(loan)) {
       return;
     }
     this.submit(loan.id, this.api.extend(loan.id, days), 'Die Ausleihe wurde verlängert.');

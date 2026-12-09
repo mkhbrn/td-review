@@ -16,9 +16,17 @@ class InspectionPolicy {
     Recommendation recommend(String category, long completedLoans) {
         int threshold = THRESHOLDS.getOrDefault(category.strip().toLowerCase(Locale.ROOT), DEFAULT_THRESHOLD);
         int remainingLoans = (int) Math.max(0, threshold - completedLoans);
-        return new Recommendation(threshold, remainingLoans);
+        Status status = Status.NOT_DUE;
+        if (completedLoans == threshold) {
+            status = Status.DUE;
+        } else if (completedLoans > threshold) {
+            status = Status.OVERDUE;
+        }
+        return new Recommendation(threshold, remainingLoans, status);
     }
 
-    record Recommendation(int threshold, int remainingLoans) {
+    enum Status { NOT_DUE, DUE, OVERDUE }
+
+    record Recommendation(int threshold, int remainingLoans, Status status) {
     }
 }

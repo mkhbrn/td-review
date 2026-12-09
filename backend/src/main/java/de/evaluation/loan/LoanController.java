@@ -1,9 +1,10 @@
-package java.de.evaluation.loan;
+package de.evaluation.loan;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
@@ -29,9 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 class LoanController {
     private final LoanService service;
+    private final LoanBatchReturnService batchReturnService;
 
-    LoanController(LoanService service) {
+    LoanController(LoanService service, LoanBatchReturnService batchReturnService) {
         this.service = service;
+        this.batchReturnService = batchReturnService;
     }
 
     @GetMapping("/devices")
@@ -58,7 +61,7 @@ class LoanController {
     @GetMapping("/loans/page")
     List<Loan.View> loanPage(@RequestParam(defaultValue = "0") @Min(0) int offset,
                             @RequestParam(defaultValue = "25") @Min(1) @Max(100) int limit) {
-        return service.loanPage(offset, limit);
+        return service.listLoanPage(offset, limit);
     }
 
     @GetMapping("/loans/{id}")
@@ -82,8 +85,13 @@ class LoanController {
         return service.returnLoan(id);
     }
 
+    @PostMapping("/loans/returns")
+    List<Loan.View> returnLoans(@Valid @RequestBody BatchReturnRequest request) {
+        return batchReturnService.returnLoans(request.loanIds());
+    }
+
     @GetMapping("/reports/monthly")
-    List<MonthlySummary> monthlySummary(@RequestParam(defaultValue = "6") @Min(1) @Max(24) int months) {
+    List<MonthlySummary> monthlySummary(@RequestParam @Min(1) @Max(24) int months) {
         return service.monthlySummary(months);
     }
 
@@ -110,7 +118,7 @@ class LoanController {
             @Size(max = 80, message = "Der Name darf höchstens 80 Zeichen lang sein.") String borrowerName,
             @NotNull(message = "Bitte gib eine Ausleihdauer an.")
             @Min(value = 1, message = "Die Ausleihdauer beträgt mindestens einen Tag.")
-            @Max(value = LoanService.MAX_INITIAL_DAYS, message = "Die Ausleihdauer beträgt höchstens 14 Tage.") Integer days) {
+            @Max(value = LoanService.MAX_INITIAL_DAYS - 1, message = "Die Ausleihdauer beträgt höchstens 14 Tage.") Integer days) {
     }
 
     record RegisterDeviceRequest(
@@ -119,7 +127,13 @@ class LoanController {
             @NotBlank(message = "Bitte gib einen Gerätenamen ein.")
             @Size(max = 100, message = "Der Gerätename darf höchstens 100 Zeichen lang sein.") String name,
             @NotBlank(message = "Bitte gib eine Kategorie ein.")
-            @Size(max = 60, message = "Die Kategorie darf höchstens 60 Zeichen lang sein.") String category) {
+            @Size(max = 80, message = "Die Kategorie darf höchstens 80 Zeichen lang sein.") String category) {
+    }
+
+    record BatchReturnRequest(
+            @NotEmpty(message = "Bitte gib mindestens eine Ausleihe an.")
+            List<@NotNull(message = "Bitte gib eine Ausleih-ID an.")
+                    @Positive(message = "Bitte gib eine gültige Ausleih-ID an.") Long> loanIds) {
     }
 
     record ExtendRequest(
